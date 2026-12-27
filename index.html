@@ -4,19 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10172a">
-  <title>Red or Rich</title>
+  <title>The Red Marble Challenge</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10172a;
-      --panel: #19233b;
-      --panel2: #202d49;
-      --text: #f4f7ff;
-      --muted: #aab6cf;
-      --blue: #3698ff;
-      --red: #ff5268;
-      --gold: #ffd166;
-      --green: #4bd6a0;
+      --bg: #10172a; --panel: #19233b; --panel2: #202d49;
+      --text: #f4f7ff; --muted: #aab6cf; --blue: #3698ff;
+      --red: #ff5268; --gold: #ffd166; --green: #4bd6a0;
     }
     * { box-sizing: border-box; }
     body {
@@ -47,13 +41,17 @@
     button:disabled { opacity: .42; cursor: not-allowed; }
     .primary { background: var(--gold); color: #241b06; }
     .draw { background: var(--blue); color: white; width: 100%; font-size: 1.1rem; }
-    .cash { background: var(--green); color: #06271c; width: 100%; }
+    .save { background: var(--green); color: #06271c; width: 100%; }
     .new { background: #344360; color: white; width: 100%; }
+    .resume-box { margin-top: 18px; padding: 16px; border-radius: 14px; background: var(--panel2); }
+    .resume-box p { color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+    .resume-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .resume-actions button { width: 100%; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
     .stat { background: var(--panel2); border-radius: 14px; padding: 14px 10px; text-align: center; }
     .stat small { display: block; color: var(--muted); font-size: .75rem; margin-bottom: 5px; }
     .stat strong { font-size: clamp(1.05rem, 4vw, 1.45rem); font-variant-numeric: tabular-nums; }
-    .money { color: var(--gold); }
+    .count { color: var(--gold); }
     .arena { text-align: center; padding: 18px 10px 10px; }
     .jar { min-height: 116px; display: flex; justify-content: center; align-items: center; gap: 9px; flex-wrap: wrap; margin: 12px 0 18px; }
     .marble {
@@ -63,7 +61,6 @@
       animation: pop .22s ease-out;
     }
     .marble.red { background: radial-gradient(circle at 30% 25%, #ffc0c8 0 7%, #ff7184 23%, #c91e3b 75%); border-color: #ffb1bc; }
-    .marble.faded { opacity: .25; }
     @keyframes pop { from { transform: scale(.65); opacity: .3; } to { transform: scale(1); opacity: 1; } }
     .message { min-height: 52px; color: var(--muted); line-height: 1.5; margin: 8px auto 18px; max-width: 520px; }
     .message strong { color: var(--text); }
@@ -74,6 +71,7 @@
     .history { display: flex; flex-wrap: wrap; gap: 7px; min-height: 30px; }
     .chip { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 6px 10px; background: #143b62; color: #b9ddff; }
     .chip.red { background: #572330; color: #ffc0c8; }
+    .save-status { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
     .hidden { display: none !important; }
     .rules { color: var(--muted); font-size: .9rem; line-height: 1.65; margin: 18px 4px 0; }
     .rules strong { color: var(--text); }
@@ -84,7 +82,7 @@
       .stats { gap: 7px; }
       .stat { padding: 12px 5px; }
       .marble { width: 28px; height: 28px; }
-      .actions { grid-template-columns: 1fr; }
+      .actions, .resume-actions { grid-template-columns: 1fr; }
       .actions .draw { grid-column: auto; }
     }
   </style>
@@ -92,56 +90,65 @@
 <body>
 <main>
   <header>
-    <div class="eyebrow">One red marble. One big decision.</div>
-    <h1>RED <span>OR</span> RICH</h1>
-    <p>Every blue marble adds £1,000 to your winnings. Find the red one and it's game over. Know when to walk away.</p>
+    <div class="eyebrow">One red marble. How far can you go?</div>
+    <h1>THE RED <span>MARBLE</span> CHALLENGE</h1>
+    <p>Every blue marble is a successful pull. Find the red one and your run is over. How many can you get?</p>
   </header>
 
   <section class="panel">
-    <div id="setup" class="setup">
-      <div>
-        <label for="marbleCount">How many marbles are in the jar?</label>
-        <input id="marbleCount" type="number" min="1" max="1000000" step="1" value="80">
+    <div id="setup">
+      <div class="setup">
+        <div>
+          <label for="marbleCount">How many marbles are in the jar?</label>
+          <input id="marbleCount" type="number" min="1" max="1000000" step="1" value="80">
+        </div>
+        <button id="startBtn" class="primary">START NEW GAME</button>
       </div>
-      <button id="startBtn" class="primary">START GAME</button>
+      <div id="resumeBox" class="resume-box hidden">
+        <p id="savedSummary">A saved game is available.</p>
+        <div class="resume-actions">
+          <button id="resumeBtn" class="save">CONTINUE SAVED GAME</button>
+          <button id="discardBtn" class="new">DISCARD SAVE</button>
+        </div>
+      </div>
     </div>
 
     <div id="game" class="hidden">
       <div class="stats">
-        <div class="stat"><small>YOUR WINNINGS</small><strong id="winnings" class="money">£0</strong></div>
-        <div class="stat"><small>BLUE MARBLES</small><strong id="blueCount">0</strong></div>
+        <div class="stat"><small>SUCCESSFUL PULLS</small><strong id="successCount" class="count">0</strong></div>
         <div class="stat"><small>MARBLES LEFT</small><strong id="leftCount">80</strong></div>
+        <div class="stat"><small>STARTING MARBLES</small><strong id="totalCount">80</strong></div>
       </div>
 
       <div class="arena">
-        <div id="jar" class="jar" aria-label="Marble draw display"></div>
-        <p id="message" class="message" aria-live="polite">The red marble is hidden. Are you feeling lucky?</p>
+        <div id="jar" class="jar" aria-label="Marbles successfully pulled"></div>
+        <p id="message" class="message" aria-live="polite">The red marble is hidden. Make your first pull!</p>
         <div class="actions">
           <button id="drawBtn" class="draw">PICK A MARBLE</button>
-          <button id="cashBtn" class="cash" disabled>CASH OUT £0</button>
-          <button id="newBtn" class="new hidden">PLAY AGAIN</button>
+          <button id="saveBtn" class="save">SAVE GAME</button>
+          <button id="newBtn" class="new hidden">START A NEW GAME</button>
         </div>
+        <p id="saveStatus" class="save-status" aria-live="polite">Progress saves automatically after every pull.</p>
       </div>
 
       <div class="history-wrap">
-        <div class="history-title"><span>YOUR DRAWS</span><span id="drawProgress">0 picked</span></div>
+        <div class="history-title"><span>YOUR DRAWS</span><span id="drawProgress">0 successful</span></div>
         <div id="history" class="history"></div>
       </div>
     </div>
   </section>
 
-  <p class="rules"><strong>How it works:</strong> The game secretly places exactly one red marble in a random position. Every other marble is blue. Each blue marble adds £1,000. You can cash out after any blue marble, but if you draw red before cashing out, you lose the whole amount. The red marble is not replaced.</p>
-  <p class="foot">For entertainment only. No real money is paid or collected.</p>
+  <p class="rules"><strong>How it works:</strong> The game secretly places exactly one red marble in a random position. Every other marble is blue. Each blue marble counts as one successful pull. If you draw red, the game ends. There is no cash-out — see how many successful pulls you can achieve!</p>
+  <p class="foot">Your progress is saved in this browser on this device. Clearing browser data or switching devices will not carry the save across.</p>
 </main>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const fmt = n => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(n);
-  let total = 80, redPosition = 0, picked = 0, winnings = 0, active = false;
+  const SAVE_KEY = 'red-or-rich-save-v2';
+  let total = 80, redPosition = 0, successful = 0, gameOver = false;
 
   function randomPosition(max) {
-    // Use the browser's cryptographic random number generator when available.
     if (window.crypto && crypto.getRandomValues) {
       const range = 0x100000000;
       const limit = range - (range % max);
@@ -153,32 +160,88 @@
     return Math.floor(Math.random() * max) + 1;
   }
 
-  function showGame() {
-    $('setup').classList.add('hidden');
-    $('game').classList.remove('hidden');
-    $('winnings').textContent = fmt(winnings);
-    $('blueCount').textContent = picked;
-    $('leftCount').textContent = total - picked;
-    $('drawProgress').textContent = `${picked} picked`;
-    $('cashBtn').textContent = `CASH OUT ${fmt(winnings)}`;
+  function currentState() {
+    return { version: 2, total, redPosition, successful, gameOver };
   }
 
-  function finish(message, revealRed) {
-    active = false;
-    $('message').innerHTML = message;
-    $('drawBtn').disabled = true;
-    $('cashBtn').disabled = true;
-    $('newBtn').classList.remove('hidden');
-    if (revealRed) {
-      const red = document.createElement('span');
-      red.className = 'marble red';
-      red.title = 'The red marble';
-      red.setAttribute('aria-label', 'Red marble');
-      $('jar').appendChild(red);
+  function saveState(showMessage = false) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(currentState()));
+      if (showMessage) $('saveStatus').textContent = 'Game saved! You can close the page and continue later.';
+      return true;
+    } catch (error) {
+      if (showMessage) $('saveStatus').textContent = 'Sorry, this browser could not save your game.';
+      return false;
     }
   }
 
-  function start() {
+  function readSave() {
+    try {
+      const state = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (!state || state.version !== 2 ||
+          !Number.isSafeInteger(state.total) || state.total < 1 || state.total > 1000000 ||
+          !Number.isSafeInteger(state.redPosition) || state.redPosition < 1 || state.redPosition > state.total ||
+          !Number.isSafeInteger(state.successful) || state.successful < 0 ||
+          state.successful >= state.total || typeof state.gameOver !== 'boolean') return null;
+      if (state.gameOver && state.successful !== state.redPosition - 1) return null;
+      if (!state.gameOver && state.successful >= state.redPosition) return null;
+      return state;
+    } catch (error) { return null; }
+  }
+
+  function addHistory() {
+    $('history').innerHTML = '';
+    for (let i = 1; i <= successful; i++) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = `#${i} BLUE`;
+      $('history').appendChild(chip);
+    }
+    if (gameOver) {
+      const chip = document.createElement('span');
+      chip.className = 'chip red';
+      chip.textContent = `#${redPosition} RED`;
+      $('history').appendChild(chip);
+    }
+  }
+
+  function render() {
+    $('setup').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('successCount').textContent = successful;
+    $('leftCount').textContent = total - successful - (gameOver ? 1 : 0);
+    $('totalCount').textContent = total;
+    $('drawProgress').textContent = `${successful} successful`;
+    $('jar').innerHTML = '';
+    for (let i = 0; i < successful; i++) {
+      const marble = document.createElement('span');
+      marble.className = 'marble';
+      marble.title = `Successful blue pull ${i + 1}`;
+      $('jar').appendChild(marble);
+    }
+    if (gameOver) {
+      const red = document.createElement('span');
+      red.className = 'marble red';
+      red.title = 'Red marble';
+      $('jar').appendChild(red);
+      $('message').innerHTML = `<strong>RED! Game over.</strong> You made ${successful} successful pull${successful === 1 ? '' : 's'} before finding the red marble.`;
+      $('drawBtn').disabled = true;
+      $('saveBtn').disabled = true;
+      $('newBtn').classList.remove('hidden');
+      $('saveStatus').textContent = 'Your completed game is saved on this device.';
+    } else {
+      $('message').innerHTML = successful === 0
+        ? 'The red marble is hidden. Make your first pull!'
+        : `<strong>BLUE!</strong> You have ${successful} successful pull${successful === 1 ? '' : 's'} so far. Dare to go again?`;
+      $('drawBtn').disabled = false;
+      $('saveBtn').disabled = false;
+      $('newBtn').classList.add('hidden');
+      addHistory();
+    }
+    if (gameOver) addHistory();
+  }
+
+  function startNewGame() {
     const value = Number($('marbleCount').value);
     if (!Number.isSafeInteger(value) || value < 1 || value > 1000000) {
       $('marbleCount').focus();
@@ -189,68 +252,70 @@
     }
     total = value;
     redPosition = randomPosition(total);
-    picked = 0;
-    winnings = 0;
-    active = true;
-    $('jar').innerHTML = '';
-    $('history').innerHTML = '';
-    $('message').textContent = 'The red marble is hidden. Are you feeling lucky?';
-    $('drawBtn').disabled = false;
-    $('cashBtn').disabled = true;
-    $('newBtn').classList.add('hidden');
-    showGame();
+    successful = 0;
+    gameOver = false;
+    saveState(false);
+    $('saveStatus').textContent = 'Progress saves automatically after every pull.';
+    render();
+  }
+
+  function resumeGame() {
+    const state = readSave();
+    if (!state) return;
+    total = state.total;
+    redPosition = state.redPosition;
+    successful = state.successful;
+    gameOver = state.gameOver;
+    render();
   }
 
   function draw() {
-    if (!active) return;
-    picked += 1;
-    if (picked === redPosition) {
-      $('history').insertAdjacentHTML('beforeend', `<span class="chip red">#${picked} RED</span>`);
-      $('leftCount').textContent = total - picked;
-      $('blueCount').textContent = picked - 1;
-      $('drawProgress').textContent = `${picked} picked`;
-      $('winnings').textContent = fmt(0);
-      $('cashBtn').textContent = 'CASH OUT £0';
-      finish(`<strong>Oh no — RED!</strong> You found the red marble on pick ${picked}. Your winnings are £0. Better luck next time.`, false);
-      const red = document.createElement('span');
-      red.className = 'marble red';
-      red.title = 'Red marble';
-      $('jar').appendChild(red);
+    if (gameOver) return;
+    const nextPosition = successful + 1;
+    if (nextPosition === redPosition) {
+      gameOver = true;
+      saveState(false);
+      render();
       return;
     }
+    successful++;
+    saveState(false);
+    render();
+    $('saveStatus').textContent = 'Progress saved automatically. You can safely come back later.';
+  }
 
-    winnings = picked * 1000;
-    const chip = document.createElement('span');
-    chip.className = 'chip';
-    chip.textContent = `#${picked} BLUE`;
-    $('history').appendChild(chip);
-    const marble = document.createElement('span');
-    marble.className = 'marble';
-    marble.title = `Blue marble ${picked}`;
-    $('jar').appendChild(marble);
-    showGame();
-    $('cashBtn').disabled = false;
-    $('message').innerHTML = `<strong>BLUE!</strong> That's ${fmt(winnings)} on the table. Do you risk another pick or take the money?`;
-    if (picked === total - 1) {
-      $('message').innerHTML = `<strong>Last blue marble!</strong> The only marble left is red. Cash out now to keep ${fmt(winnings)}.`;
-      $('drawBtn').disabled = true;
+  function checkForSavedGame() {
+    const state = readSave();
+    if (!state) {
+      try { localStorage.removeItem(SAVE_KEY); } catch (error) {}
+      return;
     }
+    $('resumeBox').classList.remove('hidden');
+    $('savedSummary').textContent = state.gameOver
+      ? `Your previous game ended after ${state.successful} successful pulls. You can review it or discard it to start again.`
+      : `You have a game in progress: ${state.successful} successful pull${state.successful === 1 ? '' : 's'} out of ${state.total} marbles. Pick up exactly where you left off.`;
   }
 
-  function cashOut() {
-    if (!active || winnings <= 0) return;
-    finish(`<strong>You walked away with ${fmt(winnings)}!</strong> You picked ${picked} blue marble${picked === 1 ? '' : 's'}. The red marble was waiting at pick ${redPosition}.`, false);
-  }
-
-  $('startBtn').addEventListener('click', start);
+  $('startBtn').addEventListener('click', startNewGame);
   $('drawBtn').addEventListener('click', draw);
-  $('cashBtn').addEventListener('click', cashOut);
+  $('saveBtn').addEventListener('click', () => saveState(true));
+  $('resumeBtn').addEventListener('click', resumeGame);
+  $('discardBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (error) {}
+    $('resumeBox').classList.add('hidden');
+  });
   $('newBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (error) {}
     $('game').classList.add('hidden');
     $('setup').classList.remove('hidden');
+    $('resumeBox').classList.add('hidden');
     $('marbleCount').focus();
   });
-  $('marbleCount').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+  $('marbleCount').addEventListener('keydown', event => {
+    if (event.key === 'Enter') startNewGame();
+  });
+
+  checkForSavedGame();
 })();
 </script>
 </body>
