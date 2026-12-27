@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>Red or Rich</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10172a;
+      --panel: #19233b;
+      --panel2: #202d49;
+      --text: #f4f7ff;
+      --muted: #aab6cf;
+      --blue: #3698ff;
+      --red: #ff5268;
+      --gold: #ffd166;
+      --green: #4bd6a0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px 48px;
+      background: radial-gradient(ellipse at top, #26385d 0%, var(--bg) 58%);
+      color: var(--text); font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    main { width: min(760px, 100%); margin: 0 auto; }
+    header { text-align: center; margin: 8px 0 26px; }
+    .eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; font-weight: 800; }
+    h1 { font-size: clamp(2.4rem, 8vw, 4.3rem); line-height: 1; margin: 10px 0; letter-spacing: -.055em; }
+    h1 span { color: var(--red); }
+    header p { color: var(--muted); margin: 12px auto 0; max-width: 520px; line-height: 1.55; }
+    .panel { background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid #344360; border-radius: 22px; padding: clamp(18px, 4vw, 28px); box-shadow: 0 18px 55px #0005; }
+    .setup { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; }
+    label { display: block; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+    input {
+      width: 100%; background: #0e1628; border: 1px solid #465775; color: var(--text);
+      border-radius: 12px; padding: 14px 15px; font: inherit; font-size: 1.1rem; outline: none;
+    }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #3698ff25; }
+    button {
+      border: 0; border-radius: 12px; padding: 14px 20px; font: inherit; font-weight: 800;
+      cursor: pointer; transition: transform .12s, filter .12s; min-height: 50px;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.09); transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    .primary { background: var(--gold); color: #241b06; }
+    .draw { background: var(--blue); color: white; width: 100%; font-size: 1.1rem; }
+    .cash { background: var(--green); color: #06271c; width: 100%; }
+    .new { background: #344360; color: white; width: 100%; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+    .stat { background: var(--panel2); border-radius: 14px; padding: 14px 10px; text-align: center; }
+    .stat small { display: block; color: var(--muted); font-size: .75rem; margin-bottom: 5px; }
+    .stat strong { font-size: clamp(1.05rem, 4vw, 1.45rem); font-variant-numeric: tabular-nums; }
+    .money { color: var(--gold); }
+    .arena { text-align: center; padding: 18px 10px 10px; }
+    .jar { min-height: 116px; display: flex; justify-content: center; align-items: center; gap: 9px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .marble {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #b7e0ff 0 7%, #58b4ff 23%, #0874d4 75%);
+      border: 1px solid #a4d8ff88; box-shadow: inset -4px -5px 8px #003d8277, 0 3px 8px #0005;
+      animation: pop .22s ease-out;
+    }
+    .marble.red { background: radial-gradient(circle at 30% 25%, #ffc0c8 0 7%, #ff7184 23%, #c91e3b 75%); border-color: #ffb1bc; }
+    .marble.faded { opacity: .25; }
+    @keyframes pop { from { transform: scale(.65); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+    .message { min-height: 52px; color: var(--muted); line-height: 1.5; margin: 8px auto 18px; max-width: 520px; }
+    .message strong { color: var(--text); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions .draw { grid-column: 1 / -1; }
+    .history-wrap { margin-top: 20px; }
+    .history-title { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .85rem; margin-bottom: 9px; }
+    .history { display: flex; flex-wrap: wrap; gap: 7px; min-height: 30px; }
+    .chip { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 6px 10px; background: #143b62; color: #b9ddff; }
+    .chip.red { background: #572330; color: #ffc0c8; }
+    .hidden { display: none !important; }
+    .rules { color: var(--muted); font-size: .9rem; line-height: 1.65; margin: 18px 4px 0; }
+    .rules strong { color: var(--text); }
+    .foot { color: #8290aa; font-size: .76rem; text-align: center; margin: 18px 0 0; }
+    @media (max-width: 480px) {
+      .setup { grid-template-columns: 1fr; }
+      .setup button { width: 100%; }
+      .stats { gap: 7px; }
+      .stat { padding: 12px 5px; }
+      .marble { width: 28px; height: 28px; }
+      .actions { grid-template-columns: 1fr; }
+      .actions .draw { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">One red marble. One big decision.</div>
+    <h1>RED <span>OR</span> RICH</h1>
+    <p>Every blue marble adds £1,000 to your winnings. Find the red one and it's game over. Know when to walk away.</p>
+  </header>
+
+  <section class="panel">
+    <div id="setup" class="setup">
+      <div>
+        <label for="marbleCount">How many marbles are in the jar?</label>
+        <input id="marbleCount" type="number" min="1" max="1000000" step="1" value="80">
+      </div>
+      <button id="startBtn" class="primary">START GAME</button>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="stats">
+        <div class="stat"><small>YOUR WINNINGS</small><strong id="winnings" class="money">£0</strong></div>
+        <div class="stat"><small>BLUE MARBLES</small><strong id="blueCount">0</strong></div>
+        <div class="stat"><small>MARBLES LEFT</small><strong id="leftCount">80</strong></div>
+      </div>
+
+      <div class="arena">
+        <div id="jar" class="jar" aria-label="Marble draw display"></div>
+        <p id="message" class="message" aria-live="polite">The red marble is hidden. Are you feeling lucky?</p>
+        <div class="actions">
+          <button id="drawBtn" class="draw">PICK A MARBLE</button>
+          <button id="cashBtn" class="cash" disabled>CASH OUT £0</button>
+          <button id="newBtn" class="new hidden">PLAY AGAIN</button>
+        </div>
+      </div>
+
+      <div class="history-wrap">
+        <div class="history-title"><span>YOUR DRAWS</span><span id="drawProgress">0 picked</span></div>
+        <div id="history" class="history"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="rules"><strong>How it works:</strong> The game secretly places exactly one red marble in a random position. Every other marble is blue. Each blue marble adds £1,000. You can cash out after any blue marble, but if you draw red before cashing out, you lose the whole amount. The red marble is not replaced.</p>
+  <p class="foot">For entertainment only. No real money is paid or collected.</p>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = n => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(n);
+  let total = 80, redPosition = 0, picked = 0, winnings = 0, active = false;
+
+  function randomPosition(max) {
+    // Use the browser's cryptographic random number generator when available.
+    if (window.crypto && crypto.getRandomValues) {
+      const range = 0x100000000;
+      const limit = range - (range % max);
+      const buffer = new Uint32Array(1);
+      let value;
+      do { crypto.getRandomValues(buffer); value = buffer[0]; } while (value >= limit);
+      return (value % max) + 1;
+    }
+    return Math.floor(Math.random() * max) + 1;
+  }
+
+  function showGame() {
+    $('setup').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('winnings').textContent = fmt(winnings);
+    $('blueCount').textContent = picked;
+    $('leftCount').textContent = total - picked;
+    $('drawProgress').textContent = `${picked} picked`;
+    $('cashBtn').textContent = `CASH OUT ${fmt(winnings)}`;
+  }
+
+  function finish(message, revealRed) {
+    active = false;
+    $('message').innerHTML = message;
+    $('drawBtn').disabled = true;
+    $('cashBtn').disabled = true;
+    $('newBtn').classList.remove('hidden');
+    if (revealRed) {
+      const red = document.createElement('span');
+      red.className = 'marble red';
+      red.title = 'The red marble';
+      red.setAttribute('aria-label', 'Red marble');
+      $('jar').appendChild(red);
+    }
+  }
+
+  function start() {
+    const value = Number($('marbleCount').value);
+    if (!Number.isSafeInteger(value) || value < 1 || value > 1000000) {
+      $('marbleCount').focus();
+      $('marbleCount').setCustomValidity('Choose a whole number from 1 to 1,000,000.');
+      $('marbleCount').reportValidity();
+      $('marbleCount').setCustomValidity('');
+      return;
+    }
+    total = value;
+    redPosition = randomPosition(total);
+    picked = 0;
+    winnings = 0;
+    active = true;
+    $('jar').innerHTML = '';
+    $('history').innerHTML = '';
+    $('message').textContent = 'The red marble is hidden. Are you feeling lucky?';
+    $('drawBtn').disabled = false;
+    $('cashBtn').disabled = true;
+    $('newBtn').classList.add('hidden');
+    showGame();
+  }
+
+  function draw() {
+    if (!active) return;
+    picked += 1;
+    if (picked === redPosition) {
+      $('history').insertAdjacentHTML('beforeend', `<span class="chip red">#${picked} RED</span>`);
+      $('leftCount').textContent = total - picked;
+      $('blueCount').textContent = picked - 1;
+      $('drawProgress').textContent = `${picked} picked`;
+      $('winnings').textContent = fmt(0);
+      $('cashBtn').textContent = 'CASH OUT £0';
+      finish(`<strong>Oh no — RED!</strong> You found the red marble on pick ${picked}. Your winnings are £0. Better luck next time.`, false);
+      const red = document.createElement('span');
+      red.className = 'marble red';
+      red.title = 'Red marble';
+      $('jar').appendChild(red);
+      return;
+    }
+
+    winnings = picked * 1000;
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = `#${picked} BLUE`;
+    $('history').appendChild(chip);
+    const marble = document.createElement('span');
+    marble.className = 'marble';
+    marble.title = `Blue marble ${picked}`;
+    $('jar').appendChild(marble);
+    showGame();
+    $('cashBtn').disabled = false;
+    $('message').innerHTML = `<strong>BLUE!</strong> That's ${fmt(winnings)} on the table. Do you risk another pick or take the money?`;
+    if (picked === total - 1) {
+      $('message').innerHTML = `<strong>Last blue marble!</strong> The only marble left is red. Cash out now to keep ${fmt(winnings)}.`;
+      $('drawBtn').disabled = true;
+    }
+  }
+
+  function cashOut() {
+    if (!active || winnings <= 0) return;
+    finish(`<strong>You walked away with ${fmt(winnings)}!</strong> You picked ${picked} blue marble${picked === 1 ? '' : 's'}. The red marble was waiting at pick ${redPosition}.`, false);
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('drawBtn').addEventListener('click', draw);
+  $('cashBtn').addEventListener('click', cashOut);
+  $('newBtn').addEventListener('click', () => {
+    $('game').classList.add('hidden');
+    $('setup').classList.remove('hidden');
+    $('marbleCount').focus();
+  });
+  $('marbleCount').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+})();
+</script>
+</body>
+</html>
